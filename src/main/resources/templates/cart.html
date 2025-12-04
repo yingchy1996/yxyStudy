@@ -2,82 +2,102 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>购物车 - 网上超市</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>购物车 - 超市在线购物系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); min-height: 100vh; }
+        .header { background: rgba(255, 255, 255, 0.95); box-shadow: 0 2px 20px rgba(0,0,0,0.1); padding: 20px 0; backdrop-filter: blur(10px); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 28px; font-weight: bold; color: #0891b2; }
+        .nav a { color: #2c3e50; text-decoration: none; padding: 8px 16px; border-radius: 20px; transition: all 0.3s; font-weight: 500; margin-left: 15px; }
+        .nav a:hover { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); color: white; }
+        .cart-container { background: white; padding: 40px; border-radius: 20px; margin-top: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .cart-container h2 { color: #0891b2; margin-bottom: 30px; font-size: 32px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 20px; text-align: left; border-bottom: 2px solid #f0f0f0; }
+        th { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); color: white; font-weight: 600; }
+        tr:hover { background: #f8f9fa; }
+        .quantity-input { width: 70px; padding: 8px; border: 2px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 15px; vertical-align: middle; }
+        .btn { padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-size: 14px; vertical-align: middle; }
+        .btn-update { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; margin-left: 8px; }
+        .btn-update:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4); }
+        .btn-remove { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; }
+        .btn-remove:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4); }
+        td form { display: inline-block; margin: 0; vertical-align: middle; }
+        .total { font-size: 32px; color: #e74c3c; font-weight: bold; }
+        .checkout-btn { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); color: white; padding: 18px 40px; border: none; border-radius: 12px; cursor: pointer; font-size: 18px; font-weight: 600; transition: all 0.3s; box-shadow: 0 4px 15px rgba(8, 145, 178, 0.3); }
+        .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(8, 145, 178, 0.5); }
+        .empty-cart { text-align: center; padding: 80px 20px; color: #7f8c8d; }
+        .empty-cart h3 { font-size: 24px; margin-bottom: 20px; }
+        .empty-cart a { color: #0891b2; text-decoration: none; font-weight: 600; font-size: 18px; }
+    </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">🛒 购物车</div>
+                <div class="nav">
+                    <a href="/">首页</a>
+                    <a href="/cart">购物车</a>
+                    <a href="/order/list">我的订单</a>
+                    <a href="/logout">退出</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="container">
-        <a class="navbar-brand" href="/">网上超市</a>
-        <div class="navbar-nav ms-auto">
-            <div th:if="${session.user != null}" class="d-flex align-items-center">
-                <a class="nav-link me-3" href="/cart">
-                    <i class="fas fa-shopping-cart"></i> 购物车
-                    <span class="badge bg-primary" th:text="${session.cartCount}">0</span>
-                </a>
-                <a class="nav-link me-3" href="/order/list">我的订单</a>
-                <span class="navbar-text me-3">欢迎，<span th:text="${session.user.username}"></span></span>
-                <a class="nav-link" href="/logout">退出</a>
+        <div class="cart-container">
+            <h2>🛒 我的购物车</h2>
+            <div th:if="${cartItems.isEmpty()}" class="empty-cart">
+                <h3>购物车还是空的</h3>
+                <p style="margin: 20px 0;">快去挑选心仪的商品吧！</p>
+                <a href="/">🛍️ 去购物</a>
             </div>
-        </div>
-    </div>
-</nav>
-
-<div class="container mt-4">
-    <h2>我的购物车</h2>
-
-    <div th:if="${cartItems == null or cartItems.isEmpty()}">
-        <div class="alert alert-info">
-            购物车为空，<a href="/">去购物</a>
-        </div>
-    </div>
-
-    <div th:unless="${cartItems == null or cartItems.isEmpty()}">
-        <table class="table table-bordered">
-            <thead>
-            <tr>
-                <th>商品名称</th>
-                <th>单价</th>
-                <th>数量</th>
-                <th>小计</th>
-                <th>操作</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${cartItems}">
-                <td th:text="${item.product.name}">商品名称</td>
-                <td th:text="'¥' + ${#numbers.formatDecimal(item.product.price, 1, 2)}">单价</td>
-                <td>
-                    <form th:action="@{/cart/update}" method="post" class="d-flex">
-                        <input type="hidden" name="productId" th:value="${item.product.id}">
-                        <input type="number" name="quantity" th:value="${item.quantity}"
-                               min="1" th:max="${item.product.stock}" class="form-control" style="width: 80px;">
-                        <button type="submit" class="btn btn-sm btn-outline-primary ms-2">更新</button>
+            <div th:unless="${cartItems.isEmpty()}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品</th>
+                            <th>价格</th>
+                            <th>数量</th>
+                            <th>小计</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${cartItems}">
+                            <td th:text="${item.product.name}">商品名称</td>
+                            <td>¥<span th:text="${item.product.price}">0.00</span></td>
+                            <td>
+                                <form action="/cart/update" method="post" style="display: inline-block; margin: 0;">
+                                    <input type="hidden" name="productId" th:value="${item.product.id}">
+                                    <input type="number" name="quantity" class="quantity-input" th:value="${item.quantity}" min="1">
+                                    <button type="submit" class="btn btn-update">更新</button>
+                                </form>
+                            </td>
+                            <td>¥<span th:text="${item.subtotal}">0.00</span></td>
+                            <td>
+                                <form action="/cart/remove" method="post" style="display: inline-block; margin: 0;">
+                                    <input type="hidden" name="productId" th:value="${item.product.id}">
+                                    <button type="submit" class="btn btn-remove">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; padding-top: 20px; border-top: 3px solid #f0f0f0;">
+                    <div class="total">
+                        总计: ¥<span th:text="${total}">0.00</span>
+                    </div>
+                    <form action="/order/create" method="post" style="margin: 0;">
+                        <button type="submit" class="checkout-btn">💳 立即结算</button>
                     </form>
-                </td>
-                <td th:text="'¥' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">小计</td>
-                <td>
-                    <form th:action="@{/cart/remove}" method="post">
-                        <input type="hidden" name="productId" th:value="${item.product.id}">
-                        <button type="submit" class="btn btn-sm btn-danger">删除</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
-        <div class="row">
-            <div class="col-md-6">
-                <a href="/" class="btn btn-outline-primary">继续购物</a>
-            </div>
-            <div class="col-md-6 text-end">
-                <h4>总计: <span th:text="'¥' + ${#numbers.formatDecimal(total, 1, 2)}">0.00</span></h4>
-                <form th:action="@{/order/create}" method="post">
-                    <button type="submit" class="btn btn-success btn-lg">去结算</button>
-                </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
 </body>
 </html>

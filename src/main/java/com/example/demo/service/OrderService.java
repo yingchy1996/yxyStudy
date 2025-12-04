@@ -48,6 +48,11 @@ public class OrderService {
             orderItem.setProduct(cartItem.getProduct());
             orderItem.setQuantity(cartItem.getQuantity());
             orderItem.setPrice(cartItem.getProduct().getPrice());
+            
+            // 保存商品快照 - 即使商品被删除，订单也能显示
+            orderItem.setProductName(cartItem.getProduct().getName());
+            orderItem.setProductImageUrl(cartItem.getProduct().getImageUrl());
+            
             orderItemRepository.save(orderItem);
 
             // 减少商品库存 - 通过ProductService来操作
@@ -67,7 +72,7 @@ public class OrderService {
     }
 
     public Order getOrderById(Integer orderId) {
-        return orderRepository.findById(orderId).orElse(null);
+        return orderRepository.findByIdWithItems(orderId).orElse(null);
     }
 
     @Transactional

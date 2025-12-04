@@ -120,22 +120,15 @@ public class AdminController {
         }
     }
 
-    // 保存图片的方法 - 修复路径问题
     private String saveImage(MultipartFile imageFile) throws IOException {
-        // 获取项目根目录
         String projectRoot = System.getProperty("user.dir");
-        String fullUploadDir = projectRoot + "/src/main/resources/static/uploads/";
+        String fullUploadDir = projectRoot + File.separator + "22" + File.separator + "src" + File.separator + "main" + File.separator + "resources" + File.separator + "static" + File.separator + "uploads" + File.separator;
 
-        // 创建上传目录
         File dir = new File(fullUploadDir);
         if (!dir.exists()) {
-            boolean created = dir.mkdirs();
-            if (!created) {
-                throw new IOException("无法创建上传目录: " + fullUploadDir);
-            }
+            dir.mkdirs();
         }
 
-        // 生成唯一文件名
         String originalFileName = imageFile.getOriginalFilename();
         String fileExtension = "";
         if (originalFileName != null && originalFileName.contains(".")) {
@@ -143,23 +136,29 @@ public class AdminController {
         }
         String fileName = UUID.randomUUID().toString() + fileExtension;
 
-        // 保存文件
         File file = new File(dir, fileName);
         imageFile.transferTo(file);
 
-        // 返回相对路径（不是绝对路径）
         return "/uploads/" + fileName;
     }
 
-    // 删除商品
-    @GetMapping("/product/delete/{id}")
-    public String deleteProduct(@PathVariable Integer id, HttpSession session) {
+    @PostMapping("/product/delete/{id}")
+    public String deleteProduct(@PathVariable Integer id, HttpSession session, Model model) {
         if (!isAdmin(session)) {
             return "redirect:/";
         }
 
-        // 这里可以添加删除逻辑，但需要先处理订单关联等问题
-        // 暂时只重定向到管理页面
-        return "redirect:/admin/dashboard";
+        try {
+            // 检查商品是否被订单引用
+            Product product = productService.getProductById(id);
+            if (product != null) {
+                // 尝试删除，如果失败会抛出异常
+                productService.deleteProduct(id);
+            }
+            return "redirect:/admin/dashboard?success=商品删除成功";
+        } catch (Exception e) {
+            // 删除失败，通常是因为外键约束
+            return "redirect:/admin/dashboard?error=删除失败：该商品已被订单引用";
+        }
     }
 }

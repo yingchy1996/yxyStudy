@@ -2,89 +2,88 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>订单详情 - 网上超市</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>订单详情 - 超市在线购物系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); min-height: 100vh; }
+        .header { background: rgba(255, 255, 255, 0.95); box-shadow: 0 2px 20px rgba(0,0,0,0.1); padding: 20px 0; backdrop-filter: blur(10px); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 28px; font-weight: bold; background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav a { color: #2c3e50; text-decoration: none; padding: 8px 16px; border-radius: 20px; transition: all 0.3s; font-weight: 500; margin-left: 15px; }
+        .nav a:hover { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); color: white; }
+        .order-container { background: white; padding: 40px; border-radius: 20px; margin-top: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .order-container h2 { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 30px; font-size: 32px; }
+        .order-info { margin-bottom: 35px; background: #f8f9fa; padding: 25px; border-radius: 15px; }
+        .order-info p { margin: 12px 0; font-size: 16px; color: #2c3e50; }
+        table { width: 100%; border-collapse: collapse; margin: 25px 0; }
+        th, td { padding: 20px; text-align: left; border-bottom: 2px solid #f0f0f0; }
+        th { background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); color: white; font-weight: 600; }
+        tr:hover { background: #f8f9fa; }
+        .total { text-align: right; font-size: 32px; margin: 30px 0; color: #e74c3c; font-weight: bold; }
+        .btn { padding: 15px 40px; border: none; border-radius: 12px; cursor: pointer; font-size: 18px; font-weight: 600; transition: all 0.3s; }
+        .btn-pay { background: linear-gradient(135deg, #27ae60 0%, #229954 100%); color: white; }
+        .btn-pay:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(39, 174, 96, 0.4); }
+        .status { display: inline-block; padding: 8px 20px; border-radius: 20px; color: white; font-weight: 600; }
+        .status-pending { background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); }
+        .status-paid { background: linear-gradient(135deg, #27ae60 0%, #229954 100%); }
+    </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="/">网上超市</a>
-        <div class="navbar-nav ms-auto">
-            <div th:if="${session.user != null}" class="d-flex align-items-center">
-                <a class="nav-link me-3" href="/cart">购物车</a>
-                <a class="nav-link me-3" href="/order/list">我的订单</a>
-                <span class="navbar-text me-3">欢迎，<span th:text="${session.user.username}"></span></span>
-                <a class="nav-link" href="/logout">退出</a>
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">📋 订单详情</div>
+                <div class="nav">
+                    <a href="/">首页</a>
+                    <a href="/cart">购物�?/a>
+                    <a href="/order/list">我的订单</a>
+                    <a href="/logout">退�?/a>
+                </div>
             </div>
         </div>
     </div>
-</nav>
 
-<div class="container mt-4">
-    <h2>订单详情</h2>
-
-    <div th:if="${order != null}">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5>订单信息</h5>
-            </div>
-            <div class="card-body">
-                <p><strong>订单号:</strong> <span th:text="${order.id}"></span></p>
+    <div class="container">
+        <div class="order-container">
+            <h2>📋 订单详情</h2>
+            <div class="order-info">
+                <p><strong>订单�?</strong> <span th:text="${order.id}"></span></p>
                 <p><strong>下单时间:</strong> <span th:text="${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
-                <p><strong>订单状态:</strong>
-                    <span th:if="${order.status == '待支付'}" class="badge bg-warning" th:text="${order.status}"></span>
-                    <span th:if="${order.status == '已支付'}" class="badge bg-success" th:text="${order.status}"></span>
-                    <span th:if="${order.status != '待支付' and order.status != '已支付'}" class="badge bg-secondary" th:text="${order.status}"></span>
+                <p><strong>订单状�?</strong> 
+                    <span class="status" th:classappend="${order.status == '待支�?} ? 'status-pending' : 'status-paid'" th:text="${order.status}"></span>
                 </p>
-                <p><strong>订单金额:</strong> <span th:text="'¥' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></span></p>
             </div>
-        </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h5>商品清单</h5>
-            </div>
-            <div class="card-body">
-                <table class="table table-bordered">
-                    <thead>
+            <table>
+                <thead>
                     <tr>
                         <th>商品名称</th>
                         <th>单价</th>
                         <th>数量</th>
                         <th>小计</th>
                     </tr>
-                    </thead>
-                    <tbody>
+                </thead>
+                <tbody>
                     <tr th:each="item : ${order.orderItems}">
-                        <td th:text="${item.product.name}">商品名称</td>
-                        <td th:text="'¥' + ${#numbers.formatDecimal(item.price, 1, 2)}">单价</td>
-                        <td th:text="${item.quantity}">数量</td>
-                        <td th:text="'¥' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">小计</td>
+                        <td th:text="${item.displayName}">商品名称</td>
+                        <td>¥<span th:text="${item.price}">0.00</span></td>
+                        <td th:text="${item.quantity}">1</td>
+                        <td>¥<span th:text="${item.subtotal}">0.00</span></td>
                     </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                </tbody>
+            </table>
 
-        <div class="mt-4 text-end">
-            <div th:if="${order.status == '待支付'}">
-                <form th:action="@{/order/pay/} + ${order.id}" method="post">
-                    <button type="submit" class="btn btn-success btn-lg">立即支付</button>
+            <div class="total">
+                订单总额: ¥<span th:text="${order.totalAmount}">0.00</span>
+            </div>
+
+            <div th:if="${order.status == '待支�?}">
+                <form action="/order/pay/${order.id}" method="post" th:action="@{/order/pay/{id}(id=${order.id})}">
+                    <button type="submit" class="btn btn-pay">立即支付</button>
                 </form>
             </div>
-            <div th:if="${order.status == '已支付'}">
-                <div class="alert alert-success">
-                    <h4>支付成功！</h4>
-                    <p>感谢您的购买，我们会尽快为您发货。</p>
-                </div>
-            </div>
-            <a href="/order/list" class="btn btn-outline-primary mt-3">返回订单列表</a>
         </div>
     </div>
-
-    <div th:if="${order == null}" class="alert alert-danger">
-        订单不存在
-    </div>
-</div>
 </body>
 </html>

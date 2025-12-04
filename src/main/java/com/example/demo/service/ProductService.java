@@ -24,8 +24,11 @@ public class ProductService {
         return productRepository.findByNameContaining(keyword);
     }
 
-    // 添加保存商品的方法
     public Product saveProduct(Product product) {
         return productRepository.save(product);
+    }
+
+    public void deleteProduct(Integer id) {
+        productRepository.deleteById(id);
     }
 }
